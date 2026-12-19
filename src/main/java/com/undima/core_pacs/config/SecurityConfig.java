@@ -2,6 +2,7 @@ package com.undima.core_pacs.config;
 
 import com.undima.core_pacs.security.CustomUserDetailsService;
 import com.undima.core_pacs.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,7 +33,9 @@ public class SecurityConfig {
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",
-            "/error"
+            "/error",
+            "/api/license/upload",
+            "/api/license/status"
     };
 
     @Bean
@@ -41,12 +44,19 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        //Libera endpoints públicos (incluindo licença)
                         .requestMatchers(PUBLIC_URLS).permitAll()
+                        //Exige autenticação para todas as outras rotas
                         .anyRequest().authenticated()
                 )
-                // Adiciona o filtro JWT antes do filtro padrão de autenticação
+                //Garante que rotas PROTEGIDAS com token expirado/ausente retornem 401 em vez de 403
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) ->
+                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized")
+                        )
+                )
+                //Filtro JWT
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-
         return http.build();
     }
 

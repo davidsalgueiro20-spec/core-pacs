@@ -51,17 +51,23 @@ public class JwtTokenProvider {
         return claims.getSubject();
     }
 
-    public boolean validateToken(String token) {
+    public boolean validateToken(String authToken) {
         try {
             Jwts.parser()
                     .verifyWith(getSigningKey())
                     .build()
-                    .parseSignedClaims(token);
+                    .parseSignedClaims(authToken);
             return true;
-        } catch (JwtException | IllegalArgumentException e) {
-            log.error("Unexpected Error ", e);
-            return false;
+        } catch (ExpiredJwtException ex) {
+            log.warn("JWT token expirado: {}", ex.getMessage());
+        } catch (MalformedJwtException ex) {
+            log.error("JWT token inválido");
+        } catch (UnsupportedJwtException ex) {
+            log.error("JWT token não suportado");
+        } catch (IllegalArgumentException ex) {
+            log.error("JWT claims string está vazia");
         }
+        return false;
     }
 
     private SecretKey getSigningKey() {

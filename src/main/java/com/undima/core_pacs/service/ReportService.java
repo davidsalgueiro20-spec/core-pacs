@@ -157,6 +157,11 @@ public class ReportService {
 
     private void mapRequestToReport(ReportRequestDTO request, Report report) {
         report.setStudyInstanceUid(request.getStudyInstanceUid());
+
+        report.setModality(request.getModality());
+        report.setBirthDate(request.getBirthDate());
+        report.setPatientName(request.getPatientName());
+        report.setPatientId(request.getPatientId());
         // Estrutura Médica
         report.setClinicalHistory(request.getClinicalHistory());
         report.setTechnique(request.getTechnique());

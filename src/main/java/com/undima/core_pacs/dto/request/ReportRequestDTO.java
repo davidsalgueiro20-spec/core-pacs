@@ -29,6 +29,12 @@ public class ReportRequestDTO {
     //Usado se o status for AMENDED
     private String addendumText;
     //Metadados do Paciente
+    private String patientId;
+    private String patientName;
+    private String birthDate;
+    private String gender;
+    private String modality;
+    private String studyDate;
     private String processNumber;
     private String referringPhysician;
     private String department;
